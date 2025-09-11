@@ -1,5 +1,9 @@
 from rest_framework import serializers
+from django.utils.encoding import force_bytes, smart_str, DjangoUnicodeDecodeError
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from .models import CustomUser
+from .utils import Util
 
 
 class UserRegistrationSerializer(serializers.ModelSerializer):
@@ -80,3 +84,57 @@ class ChangePasswordSerializer(serializers.ModelSerializer):
         user.save()
 
         return attrs
+
+
+class SendPasswordRestEmailSerializer(serializers.Serializer):
+    email = serializers.EmailField(max_length=255)
+
+    class Meta:
+        fields = ["email"]
+
+    def validate(self, attrs):
+        email = attrs.get("email")
+
+        if not CustomUser.objects.filter(email=email).exists():
+            raise serializers.ValidationError("You are not Registered with us")
+
+        return attrs
+
+
+class UserPasswordResetSerializer(serializers.Serializer):
+    password = serializers.CharField(
+        max_length=255, style={"input_type": "password"}, write_only=True
+    )
+    password2 = serializers.CharField(
+        max_length=255, style={"input_type": "password"}, write_only=True
+    )
+
+    class Meta:
+        fields = ["password", "password2"]
+
+    def validate(self, attrs):
+        try:
+            password = attrs.get("password")
+            password2 = attrs.get("password2")
+
+            token = self.context.get("token")
+            uid = self.context.get("uid")
+
+            if password != password2:
+                raise serializers.ValidationError("Passwords Don't Match")
+
+            id = force_bytes(urlsafe_base64_decode(uid))
+            user = CustomUser.objects.get(id=id)
+
+            if not PasswordResetTokenGenerator().check_token(user, token):
+                raise serializers.ValidationError("Reset link is invalid or expired")
+
+            user.set_password(password)
+            user.save()
+
+            return attrs
+
+        except Exception:
+            raise serializers.ValidationError(
+                "Something went wrong with resetting password"
+            )

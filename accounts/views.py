@@ -1,5 +1,10 @@
 from django.shortcuts import render
 from django.contrib.auth import authenticate
+from django.utils.http import urlsafe_base64_encode
+from django.utils.encoding import force_bytes
+from django.contrib.auth.tokens import PasswordResetTokenGenerator
+from .models import CustomUser
+from .utils import Util
 from rest_framework import status
 from rest_framework.response import Response
 from .serializers import (
@@ -7,6 +12,8 @@ from .serializers import (
     UserLoginSerializer,
     UserProfileSerializer,
     ChangePasswordSerializer,
+    SendPasswordRestEmailSerializer,
+    UserPasswordResetSerializer,
 )
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.views import APIView
@@ -74,4 +81,43 @@ class ChangePasswordView(APIView):
         serializer.is_valid(raise_exception=True)
         return Response(
             {"msg": "Password changed successfully"}, status=status.HTTP_200_OK
+        )
+
+
+class SendPasswordResetEmailView(APIView):
+
+    def post(self, request):
+        serializer = SendPasswordRestEmailSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        email = request.data.get("email")
+        user = CustomUser.objects.get(email=email)
+
+        uid = urlsafe_base64_encode(force_bytes(user.id))
+        token = PasswordResetTokenGenerator().make_token(user)
+
+        link = f"http://localhost:8000/api/user/reset-password/{uid}/{token}/"
+
+        # Send Email
+
+        body = f"Click following this link to reset your password ---> {link}"
+        data = {"subject": "reset your password", "body": body, "to_email": user.email}
+        Util.send_email(data)
+
+        return Response(
+            {"msg": "Password Reset link send. Please check your Email"},
+            status=status.HTTP_200_OK,
+        )
+
+
+class UserPasswordResetView(APIView):
+
+    def post(self, request, uid, token):
+        serializer = UserPasswordResetSerializer(
+            data=request.data, context={"uid": uid, "token": token}
+        )
+        serializer.is_valid(raise_exception=True)
+
+        return Response(
+            {"msg": "Password reset successfully"}, status=status.HTTP_200_OK
         )
