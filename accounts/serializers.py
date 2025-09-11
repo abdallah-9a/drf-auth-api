@@ -33,3 +33,11 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
             tc=validated_data["tc"],
         )
         return user
+
+
+class UserLoginSerializer(serializers.ModelSerializer):
+    email = serializers.EmailField(max_length=255)
+
+    class Meta:
+        model = CustomUser
+        fields = ["email", "password"]
