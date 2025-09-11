@@ -10,6 +10,7 @@ from rest_framework.response import Response
 from .serializers import (
     UserRegistrationSerializer,
     UserLoginSerializer,
+    UserLogoutSerializer,
     UserProfileSerializer,
     ChangePasswordSerializer,
     SendPasswordRestEmailSerializer,
@@ -61,6 +62,18 @@ class UserLoginView(APIView):
         return Response(
             {"token": token, "msg": "Login Success"}, status=status.HTTP_200_OK
         )
+
+
+class UserLogoutView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+
+        serializer = UserLogoutSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response({"msg": "Logout Successful"}, status=status.HTTP_200_OK)
 
 
 class UserProfleView(APIView):

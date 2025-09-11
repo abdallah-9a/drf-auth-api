@@ -3,7 +3,7 @@ from django.utils.encoding import force_bytes, smart_str, DjangoUnicodeDecodeErr
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from .models import CustomUser
-from .utils import Util
+from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 
 
 class UserRegistrationSerializer(serializers.ModelSerializer):
@@ -45,6 +45,20 @@ class UserLoginSerializer(serializers.ModelSerializer):
     class Meta:
         model = CustomUser
         fields = ["email", "password"]
+
+
+class UserLogoutSerializer(serializers.Serializer):
+    refresh = serializers.CharField()
+
+    def validate(self, attrs):
+        self.token = attrs.get("refresh")
+        return attrs
+
+    def save(self, **kwargs):
+        try:
+            RefreshToken(self.token).blacklist()
+        except TokenError:
+            self.fail("bad_token")
 
 
 class UserProfileSerializer(serializers.ModelSerializer):
