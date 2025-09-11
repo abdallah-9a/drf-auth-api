@@ -2,9 +2,14 @@ from django.shortcuts import render
 from django.contrib.auth import authenticate
 from rest_framework import status
 from rest_framework.response import Response
-from .serializers import UserRegistrationSerializer, UserLoginSerializer
+from .serializers import (
+    UserRegistrationSerializer,
+    UserLoginSerializer,
+    UserProfileSerializer,
+)
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.views import APIView
+from rest_framework.permissions import IsAuthenticated
 
 # Create your views here.
 
@@ -48,3 +53,11 @@ class UserLoginView(APIView):
         return Response(
             {"token": token, "msg": "Login Success"}, status=status.HTTP_200_OK
         )
+
+
+class UserProfleView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        serializer = UserProfileSerializer(request.user)
+        return Response(serializer.data, status=status.HTTP_200_OK)
