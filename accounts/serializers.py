@@ -67,6 +67,13 @@ class UserProfileSerializer(serializers.ModelSerializer):
         fields = ["id", "username", "email"]
 
 
+class UserUpdateProfileSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = CustomUser
+        fields = ["username", "first_name", "last_name"]
+
+
 class ChangePasswordSerializer(serializers.ModelSerializer):
     old_password = serializers.CharField(
         max_length=255, style={"input_type": "password"}, write_only=True

@@ -12,12 +12,14 @@ from .serializers import (
     UserLoginSerializer,
     UserLogoutSerializer,
     UserProfileSerializer,
+    UserUpdateProfileSerializer,
     ChangePasswordSerializer,
     SendPasswordRestEmailSerializer,
     UserPasswordResetSerializer,
 )
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.views import APIView
+from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
 
 # Create your views here.
@@ -76,12 +78,20 @@ class UserLogoutView(APIView):
         return Response({"msg": "Logout Successful"}, status=status.HTTP_200_OK)
 
 
-class UserProfleView(APIView):
+class UserProfileView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
         serializer = UserProfileSerializer(request.user)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class UserUpdateProfileView(generics.UpdateAPIView):
+    serializer_class = UserUpdateProfileSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_object(self):
+        return self.request.user
 
 
 class ChangePasswordView(APIView):
