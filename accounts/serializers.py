@@ -159,3 +159,9 @@ class UserPasswordResetSerializer(serializers.Serializer):
             raise serializers.ValidationError(
                 "Something went wrong with resetting password"
             )
+
+
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CustomUser
+        fields = ["username", "email"]
