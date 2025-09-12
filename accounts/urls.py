@@ -6,6 +6,7 @@ from .views import (
     UserProfileView,
     UserUpdateProfileView,
     UserListView,
+    UserRetrieveView,
     ChangePasswordView,
     SendPasswordResetEmailView,
     UserPasswordResetView,
@@ -17,6 +18,7 @@ urlpatterns = [
     path("logout/", UserLogoutView.as_view(), name="logout"),
     path("me/", UserProfileView.as_view(), name="profile"),
     path("", UserListView.as_view(), name="users-list"),
+    path("<int:pk>/", UserRetrieveView.as_view(), name="user-detail"),
     path("me/update/", UserUpdateProfileView.as_view(), name="update-profile"),
     path("change-password/", ChangePasswordView.as_view(), name="change-password"),
     path(

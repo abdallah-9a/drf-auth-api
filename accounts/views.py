@@ -153,3 +153,9 @@ class UserListView(generics.ListAPIView):
 
     def get_queryset(self):
         return CustomUser.objects.all().exclude(pk=self.request.user.pk)
+
+
+class UserRetrieveView(generics.RetrieveAPIView):
+    queryset = CustomUser.objects.all()
+    serializer_class = UserSerializer
+    permission_classes = [IsAdminUser]
